@@ -45,13 +45,7 @@ legend{font-weight:700;font-size:15px;padding:0 6px;color:var(--maroon)}
 label.f textarea{height:auto;padding:10px 12px;resize:vertical}
 #f{display:none}.row.two{align-items:end}
 [hidden],.teaching .n,.nonteaching .t{display:none!important}
-.change{margin:0 0 14px;font-size:15px}.change button,#done .link{background:none;border:0;color:var(--maroon);font:inherit;font-weight:600;text-decoration:underline;padding:8px 0;cursor:pointer}
-.act{min-height:52px;border:2px solid var(--maroon);border-radius:10px;background:#fff;color:var(--maroon);font-family:inherit;font-size:17px;font-weight:700;cursor:pointer}
-.act:hover{background:#fdf3ee}.act:focus-visible{outline:3px solid #f3c9a8;outline-offset:2px}
-#copyErr{color:var(--err);font-weight:700}
-#sheet{display:none}
-@page{size:A4;margin:0}
-@media print{body.copy{background:#fff;min-height:0}body.copy>*{display:none!important}body.copy>#sheet{display:block!important;width:100%;max-height:99vh;object-fit:contain}}
+.change{margin:0 0 14px;font-size:15px}.change button,#done button{background:none;border:0;color:var(--maroon);font:inherit;font-weight:600;text-decoration:underline;padding:8px 0;cursor:pointer}
 #welcome{padding:32px 20px 28px;text-align:center}
 #welcome h2{margin:0 0 8px;font-size:clamp(20px,5.4vw,25px);line-height:1.25;color:var(--maroon)}
 #welcome p{margin:0 auto 24px;max-width:520px}
@@ -87,13 +81,7 @@ label.f textarea{height:auto;padding:10px 12px;resize:vertical}
 <div id="done" role="status">
   <h2>Registration received</h2>
   <p>Thank you for registering with ABS Group of Schools.</p>
-  <p>You can keep a copy of your filled form.</p>
-  <div class="picks">
-    <button type="button" class="act" id="dl">Download PDF</button>
-    <button type="button" class="act" id="pr">Print</button>
-  </div>
-  <p id="copyErr" role="alert"></p>
-  <p><button type="button" class="link" data-go="">Register another candidate</button></p>
+  <p><button type="button" data-go="">Register another candidate</button></p>
 </div>
 
 <!-- class "t" = shown only for Teaching, class "n" = shown only for Non-Teaching -->
@@ -135,7 +123,6 @@ label.f textarea{height:auto;padding:10px 12px;resize:vertical}
   <button type="submit" class="go" id="btn">Register</button>
 </form>
 </div></main>
-<img id="sheet" alt="Filled Candidate Registration Form">
 
 <script>
 // ====== EDIT HERE ======
@@ -153,10 +140,10 @@ const fill=(id,list)=>list.forEach(t=>$(id).add(new Option(t,t)));
 fill("post",POSTS); fill("subjectApplied",SUBJECTS); fill("ntPost",NON_TEACHING_POSTS);
 
 // ---- Screens: welcome, form, done. The phone's Back button returns to the welcome screen. ----
-let type="", filled=null; // filled = last saved entry, for Download and Print
+let type="";
 const show=s=>{["welcome","f","done"].forEach(x=>$(x).style.display=x===s?"block":"none");window.scrollTo(0,0)};
 const open_=c=>{
-  type=c;filled=null;$("sheet").removeAttribute("src");document.body.classList.remove("copy");
+  type=c;
   $("barSub").textContent=(type?type+" · ":"")+"Academic Session 2027-28";
   $("f").className=type==="Teaching"?"teaching":"nonteaching";
   $("qualification").placeholder=type==="Teaching"?"e.g., M.Sc., B.Ed.":"e.g., B.Com.";
@@ -236,77 +223,13 @@ $("f").addEventListener("submit",async e=>{
     const r=await fetch(API_URL,{method:"POST",body:JSON.stringify({id,type,data}),credentials:"omit"});
     const res=await r.json();
     if(!res.ok)throw new Error(res.error);
-    filled={type,data,when:new Date()};
-    reset();$("copyErr").textContent="";show("done");
+    reset();show("done");
   }catch(x){
     const net=x instanceof TypeError||x instanceof SyntaxError;
     showErr("Could not save: "+(net?"no response from the server. Check your internet connection":String(x.message).replace(/\.$/,""))+". Please try again.");
   }
   $("btn").disabled=false;$("btn").textContent="Register";
 });
-
-// ---- Copy of the filled form: one A4 page, used for both Download and Print ----
-const rows=()=>{
-  const {type,data:d}=filled, T=type==="Teaching", yr=n=>n+(n===1?" year":" years"), rs=n=>"₹"+n.toLocaleString("en-IN")+" per month";
-  return [["Category",type],["Name of the candidate",d.name],["Father / Spouse name",d.guardian],["Date of birth",d.dob.split("-").reverse().join("-")],
-    ["Age",yr(ageOf(d.dob))],["Phone number",d.phone],["Email ID",d.email],["Address",d.address.replace(/\s+/g," ")],["Qualification",d.qualification],
-    ...(T?[["Subject handled",d.subjectHandled],["CBSE experience",yr(d.cbse)],["Other board experience",yr(d.other)],
-      ["Total experience",yr(Math.round((d.cbse+d.other)*100)/100)],["Post applied for",d.post],["Subject applied for",d.subjectApplied]]
-      :[["Experience",yr(d.experience)],["Post applied for",d.otherPost?"Others - "+d.otherPost:d.post]]),
-    ["Current / last salary drawn",rs(d.currentSalary)],["Expected salary",rs(d.expectedSalary)]];
-};
-const draw=()=>{
-  const W=1654,H=2339,M=120,c=document.createElement("canvas"),g=c.getContext("2d");c.width=W;c.height=H;
-  const font=(z,w)=>{g.font=(w||400)+" "+z+'px system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Tamil",sans-serif'};
-  const wrap=(txt,max)=>{const out=[];let l="";
-    for(let w of txt.split(" ")){
-      if(l&&g.measureText(l+" "+w).width>max){out.push(l);l=""}
-      while(g.measureText(w).width>max){let n=w.length;while(g.measureText(w.slice(0,n)).width>max)n--;out.push(w.slice(0,n));w=w.slice(n)}
-      l=l?l+" "+w:w}
-    out.push(l);return out};
-  const decl=document.querySelector(".decl span").textContent.replace(/\s*\*\s*$/,"").replace(/\s+/g," ");
-  // Very long answers: use slightly smaller text so everything stays on one page
-  for(let k=1;k>.5;k-=.08){
-    g.fillStyle="#fff";g.fillRect(0,0,W,H);g.textBaseline="top";
-    const logo=document.querySelector(".logo");let x=M;
-    if(logo.naturalWidth){const h=160,w=h*logo.naturalWidth/logo.naturalHeight;g.drawImage(logo,M,90,w,h);x+=w+36}
-    g.fillStyle="#7f1416";font(54,800);g.fillText("ABS GROUP OF SCHOOLS",x,98);
-    g.fillStyle="#1c2a3d";font(28,600);g.fillText("AVADI - KORATTUR - THIRUVALLUR",x,166);
-    g.fillStyle="#52606f";font(28);g.fillText("Recruitment 2027-28",x,206);
-    g.fillStyle="#7f1416";g.fillRect(M,285,W-2*M,84);
-    g.fillStyle="#fff";font(38,700);g.fillText("Candidate Registration Form",M+26,305);
-    let y=369;const z=30*k,lh=42*k,pad=17*k,L=470;
-    for(const [a,b] of rows()){
-      font(z,400);const ls=wrap(b,W-2*M-L-48),h=ls.length*lh+2*pad;
-      g.fillStyle="#f4f6f9";g.fillRect(M,y,L,h);
-      g.strokeStyle="#cbd5e1";g.lineWidth=2;g.strokeRect(M,y,L,h);g.strokeRect(M+L,y,W-2*M-L,h);
-      g.fillStyle="#1c2a3d";ls.forEach((t,i)=>g.fillText(t,M+L+24,y+pad+i*lh+4*k));
-      font(z,600);g.fillText(a,M+24,y+pad+4*k);y+=h}
-    y+=36*k;font(27*k);for(const t of wrap(decl,W-2*M)){g.fillText(t,M,y);y+=38*k}
-    y+=14*k;font(27*k,600);g.fillText("Declaration accepted. Submitted on "+filled.when.toLocaleString("en-IN",{dateStyle:"long",timeStyle:"short"}),M,y);y+=50*k;
-    if(y<H-60)break;
-  }
-  return c.toDataURL("image/jpeg",.92);
-};
-// Wraps the page picture in a small PDF file; no outside library needed
-const pdf=url=>{
-  const img=atob(url.split(",")[1]),at=[];let s="%PDF-1.4\n";
-  const obj=t=>{at.push(s.length);s+=at.length+" 0 obj\n"+t+"\nendobj\n"},draw="q 595.28 0 0 841.89 0 0 cm /I Do Q";
-  obj("<</Type/Catalog/Pages 2 0 R>>");obj("<</Type/Pages/Kids[3 0 R]/Count 1>>");
-  obj("<</Type/Page/Parent 2 0 R/MediaBox[0 0 595.28 841.89]/Resources<</XObject<</I 4 0 R>>>>/Contents 5 0 R>>");
-  obj("<</Type/XObject/Subtype/Image/Width 1654/Height 2339/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length "+img.length+">>\nstream\n"+img+"\nendstream");
-  obj("<</Length "+draw.length+">>\nstream\n"+draw+"\nendstream");
-  const x=s.length;s+="xref\n0 6\n0000000000 65535 f \n"+at.map(n=>String(n).padStart(10,"0")+" 00000 n \n").join("")+"trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n"+x+"\n%%EOF";
-  return new Blob([Uint8Array.from(s,ch=>ch.charCodeAt(0))],{type:"application/pdf"});
-};
-const copy=fn=>async()=>{$("copyErr").textContent="";try{await fn()}catch(_){$("copyErr").textContent="Could not make the copy here. Please open this page in Chrome or Safari. Your registration is already saved."}};
-$("dl").onclick=copy(()=>{
-  const a=document.createElement("a"),u=URL.createObjectURL(pdf(draw()));
-  a.href=u;a.download="Candidate_Registration_"+(filled.data.name.replace(/[^\p{L}\p{M}\p{N}]+/gu,"_").replace(/^_+|_+$/g,"")||"Form")+".pdf";
-  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
-});
-$("pr").onclick=copy(async()=>{$("sheet").src=draw();await $("sheet").decode();document.body.classList.add("copy");window.print()});
-window.addEventListener("afterprint",()=>document.body.classList.remove("copy"));
 
 open_("");
 </script>
