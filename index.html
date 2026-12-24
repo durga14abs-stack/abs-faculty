@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Faculty Registration 2027-28 – ABS Group of Schools</title>
+<title>Candidate Registration 2027-28 – ABS Group of Schools</title>
 <style>
 :root{--maroon:#7f1416;--rust:#9a3b10;--ink:#1c2a3d;--mute:#52606f;--line:#cbd5e1;--field:#a9b8ca;--err:#b3261e}
 *{box-sizing:border-box}
@@ -25,10 +25,10 @@ form{padding:20px}
 .row>*{min-width:0}
 label.f{display:block;font-size:14px;font-weight:600;margin:0 0 16px}
 .req{color:var(--err)}
-label.f input,label.f select{display:block;width:100%;min-width:0;height:48px;margin-top:5px;padding:0 12px;border:1px solid var(--field);border-radius:8px;background:#fff;color:var(--ink);font-family:inherit;font-size:16px;font-weight:400}
+label.f input,label.f select,label.f textarea{display:block;width:100%;min-width:0;height:48px;margin-top:5px;padding:0 12px;border:1px solid var(--field);border-radius:8px;background:#fff;color:var(--ink);font-family:inherit;font-size:16px;font-weight:400}
 input[type=date]{-webkit-appearance:none;appearance:none}
 input[type=date]::-webkit-date-and-time-value{text-align:left}
-label.f input:focus,label.f select:focus{outline:3px solid #f3c9a8;border-color:var(--rust)}
+label.f input:focus,label.f select:focus,label.f textarea:focus{outline:3px solid #f3c9a8;border-color:var(--rust)}
 label.f .bad{border-color:var(--err);background:#fff6f5}
 label.f input[readonly]{background:#eef2f7;font-weight:700}
 fieldset{border:1px solid var(--line);border-radius:10px;background:#f9fbfd;margin:0 0 16px;padding:10px 14px 0;min-width:0}
@@ -42,7 +42,18 @@ legend{font-weight:700;font-size:15px;padding:0 6px;color:var(--maroon)}
 .go:hover{filter:brightness(.9)}.go:focus-visible{outline:3px solid #f3c9a8;outline-offset:2px}.go:disabled{opacity:.6;cursor:wait}
 #done{display:none;padding:36px 20px;text-align:center}
 #done h2{margin:0 0 6px;color:var(--maroon)}#done a{color:var(--maroon);font-weight:600}
-@media(max-width:600px){.head{gap:12px}.logo{height:70px;padding:5px 7px}h1{font-size:clamp(17px,5.2vw,24px)}.places{font-size:clamp(11px,3.2vw,14px);letter-spacing:.02em}.two,.three{grid-template-columns:1fr}form{padding:18px 16px}}
+label.f textarea{height:auto;padding:10px 12px;resize:vertical}
+#f{display:none}.row.two{align-items:end}
+[hidden],.teaching .n,.nonteaching .t{display:none!important}
+.change{margin:0 0 14px;font-size:15px}.change button,#done button{background:none;border:0;color:var(--maroon);font:inherit;font-weight:600;text-decoration:underline;padding:8px 0;cursor:pointer}
+#welcome{padding:32px 20px 28px;text-align:center}
+#welcome h2{margin:0 0 8px;font-size:clamp(20px,5.4vw,25px);line-height:1.25;color:var(--maroon)}
+#welcome p{margin:0 auto 24px;max-width:520px}
+.picks{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.pick{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:120px;padding:18px;border:2px solid var(--maroon);border-radius:12px;color:var(--ink);background:#fff;font-family:inherit;line-height:1.5;text-align:center;cursor:pointer;font-size:14px}
+.pick b{font-size:20px;color:var(--maroon)}
+.pick:hover{background:#fdf3ee}.pick:focus-visible{outline:3px solid #f3c9a8;outline-offset:2px}
+@media(max-width:600px){.picks{grid-template-columns:1fr}.pick{min-height:96px}.head{gap:12px}.logo{height:70px;padding:5px 7px}h1{font-size:clamp(17px,5.2vw,24px)}.places{font-size:clamp(11px,3.2vw,14px);letter-spacing:.02em}.two,.three{grid-template-columns:1fr}form{padding:18px 16px}}
 </style>
 </head>
 <body>
@@ -51,31 +62,46 @@ legend{font-weight:700;font-size:15px;padding:0 6px;color:var(--maroon)}
   <div>
   <h1>ABS GROUP OF SCHOOLS</h1>
   <p class="places">AVADI - KORATTUR - THIRUVALLUR</p>
-  <p class="session">Faculty Recruitment 2027-28</p>
+  <p class="session">Recruitment 2027-28</p>
   </div>
 </div></header>
 
 <main><div class="card">
-<div class="bar"><h2>Faculty Registration Form</h2><p>Candidate Registration · Academic Session 2027-28</p></div>
+<div class="bar"><h2>Candidate Registration Form</h2><p id="barSub">Academic Session 2027-28</p></div>
+
+<div id="welcome">
+  <h2>Welcome to ABS Group of Schools</h2>
+  <p>Thank you for your interest in joining our team. Please choose the category you are applying for to begin your registration.</p>
+  <div class="picks">
+    <button type="button" class="pick" data-go="Teaching"><b>Teaching</b><span>Teachers and academic posts</span></button>
+    <button type="button" class="pick" data-go="Non-Teaching"><b>Non-Teaching</b><span>Office, accounts, transport and support posts</span></button>
+  </div>
+</div>
 
 <div id="done" role="status">
   <h2>Registration received</h2>
   <p>Thank you for registering with ABS Group of Schools.</p>
-  <p><a href="">Register another candidate</a></p>
+  <p><button type="button" data-go="">Register another candidate</button></p>
 </div>
 
+<!-- class "t" = shown only for Teaching, class "n" = shown only for Non-Teaching -->
 <form id="f" novalidate>
-  <label class="f">Name of the candidate <span class="req">*</span><input type="text" id="name" maxlength="100" placeholder="Enter your full name" autocomplete="name"></label>
-  <div class="row three">
+  <p class="change"><button type="button" data-go="">&larr; Change category</button></p>
+  <div class="row two">
+    <label class="f">Name of the candidate <span class="req">*</span><input type="text" id="name" maxlength="100" placeholder="Enter your full name" autocomplete="name"></label>
+    <label class="f">Father / Spouse name <span class="req">*</span><input type="text" id="guardian" maxlength="100" placeholder="Enter father or spouse name" autocomplete="off"></label>
     <label class="f">Date of birth <span class="req">*</span><input type="date" id="dob" autocomplete="bday"></label>
+    <label class="f">Age<input type="text" id="age" readonly tabindex="-1" placeholder="Auto-calculated"></label>
     <label class="f">Phone number <span class="req">*</span><input type="tel" id="phone" inputmode="numeric" placeholder="10-digit mobile" autocomplete="tel-national"></label>
     <label class="f">Email ID <span class="req">*</span><input type="email" id="email" maxlength="150" placeholder="name@example.com" autocomplete="email"></label>
   </div>
+  <label class="f t">Address <span class="req">*</span><textarea id="address" rows="3" maxlength="300" placeholder="Door no., street, area, city, PIN code" autocomplete="street-address"></textarea></label>
   <div class="row two">
-    <label class="f">Qualification <span class="req">*</span><input type="text" id="qualification" maxlength="150" placeholder="e.g., M.Sc., B.Ed."></label>
-    <label class="f">Subject handled <span class="req">*</span><input type="text" id="subjectHandled" maxlength="150" placeholder="e.g., Computer Science / Maths"></label>
+    <label class="f">Qualification <span class="req">*</span><input type="text" id="qualification" maxlength="150"></label>
+    <label class="f t">Subject handled <span class="req">*</span><input type="text" id="subjectHandled" maxlength="150" placeholder="e.g., Computer Science / Maths"></label>
+    <label class="f n">Experience (in years) <span class="req">*</span><input type="number" id="experience" inputmode="decimal" min="0" max="50" step="any" placeholder="e.g., 3 (0 if none)"></label>
   </div>
-  <fieldset><legend>Work experience (in years) <span class="req">*</span></legend>
+  <fieldset class="t"><legend>Work experience (in years) <span class="req">*</span></legend>
     <div class="row three">
       <label class="f">CBSE experience <span class="req">*</span><input type="number" id="cbse" inputmode="decimal" min="0" max="50" step="any" placeholder="e.g., 2.5"></label>
       <label class="f">Other board <span class="req">*</span><input type="number" id="other" inputmode="decimal" min="0" max="50" step="any" placeholder="e.g., 1.5"></label>
@@ -83,8 +109,14 @@ legend{font-weight:700;font-size:15px;padding:0 6px;color:var(--maroon)}
     </div>
   </fieldset>
   <div class="row two">
-    <label class="f">Post applied for <span class="req">*</span><select id="post"><option value="">-- Select Post --</option></select></label>
-    <label class="f">Subject applied for <span class="req">*</span><select id="subjectApplied"><option value="">-- Choose Subject --</option></select></label>
+    <label class="f t">Post applied for <span class="req">*</span><select id="post"><option value="">-- Select Post --</option></select></label>
+    <label class="f t">Subject applied for <span class="req">*</span><select id="subjectApplied"><option value="">-- Choose Subject --</option></select></label>
+    <label class="f n">Post applied for <span class="req">*</span><select id="ntPost"><option value="">-- Select Post --</option></select></label>
+    <label class="f n" id="otherBox" hidden>Please specify the post <span class="req">*</span><input type="text" id="otherPost" maxlength="100" placeholder="Enter the post"></label>
+  </div>
+  <div class="row two">
+    <label class="f">Current / last salary drawn (₹ per month) <span class="req">*</span><input type="text" id="currentSalary" inputmode="numeric" maxlength="12" placeholder="e.g., 25000 (0 if none)" autocomplete="off"></label>
+    <label class="f">Expected salary (₹ per month) <span class="req">*</span><input type="text" id="expectedSalary" inputmode="numeric" maxlength="12" placeholder="e.g., 30000" autocomplete="off"></label>
   </div>
   <label class="decl"><input type="checkbox" id="declaration"><span><b>Declaration:</b> I hereby declare that all information provided in this registration form is true, complete, and accurate to the best of my knowledge. False or misleading information may result in rejection of my application. <span class="req">*</span></span></label>
   <p id="err" role="alert"></p>
@@ -94,24 +126,55 @@ legend{font-weight:700;font-size:15px;padding:0 6px;color:var(--maroon)}
 
 <script>
 // ====== EDIT HERE ======
-// 1. Paste your Apps Script Web app URL (ends with /exec) between the quotes
+// 1. Your Apps Script Web app URL (ends with /exec), between the quotes
 const API_URL = "https://script.google.com/macros/s/AKfycbz06QmzE6JeLSWM1ZthshKPUbRhcdK70tAGJx2Yzgxot_VIcaWToGlBYtLyRr_ezhKO/exec";
 // 2. Change these lists to match your vacancies
 const POSTS = ["Pre-Primary Teacher","PRT (Primary Teacher)","SGT (Secondary Grade Teacher)","TGT (Trained Graduate Teacher)","PGT (Post Graduate Teacher)","Co-Scholastic","Physical Education Teacher","Special Educator","Lab Assistant","Librarian"];
 const SUBJECTS = ["All Subjects (Pre-Primary)","English","Tamil","Hindi","Sanskrit","Mathematics","Science","Physics","Chemistry","Biology","Computer Science","Artificial Intelligence","Social Science","Accountancy","Economics","Business Studies","Physical Education","Art & Craft","Music","Dance","Not Applicable"];
+// Keep "Others" in this list: choosing it opens the text box
+const NON_TEACHING_POSTS = ["Administrative Officer","Public Relations Officer","Parent Counselor","Data Entry Operator","Accountant","Support Staff","Driver","Others"];
 // ====== END EDIT ======
 
 const $=id=>document.getElementById(id), v=id=>$(id).value.trim();
 const fill=(id,list)=>list.forEach(t=>$(id).add(new Option(t,t)));
-fill("post",POSTS); fill("subjectApplied",SUBJECTS);
+fill("post",POSTS); fill("subjectApplied",SUBJECTS); fill("ntPost",NON_TEACHING_POSTS);
 
+// ---- Screens: welcome, form, done. The phone's Back button returns to the welcome screen. ----
+let type="";
+const show=s=>{["welcome","f","done"].forEach(x=>$(x).style.display=x===s?"block":"none");window.scrollTo(0,0)};
+const open_=c=>{
+  type=c;
+  $("barSub").textContent=(type?type+" · ":"")+"Academic Session 2027-28";
+  $("f").className=type==="Teaching"?"teaching":"nonteaching";
+  $("qualification").placeholder=type==="Teaching"?"e.g., M.Sc., B.Ed.":"e.g., B.Com.";
+  $("err").style.display="none";
+  document.querySelectorAll(".bad").forEach(x=>x.classList.remove("bad"));
+  show(type?"f":"welcome");
+};
+document.querySelectorAll("[data-go]").forEach(x=>x.onclick=()=>{
+  if($("btn").disabled)return; // an entry is being saved
+  open_(x.dataset.go);
+  try{history.pushState(type,"")}catch(_){} // lets the Back button work; the form works without it
+});
+window.addEventListener("popstate",e=>{if(!$("btn").disabled)open_(e.state||"")});
+const reset=()=>{$("f").reset();id=newId();otherBox()};
+
+// ---- Automatic fields ----
 const t=new Date(), p2=n=>String(n).padStart(2,"0");
 const maxDob=(t.getFullYear()-18)+"-"+p2(t.getMonth()+1)+"-"+p2(t.getDate()); // at least 18 years old
 $("dob").max=maxDob;
+const ageOf=s=>{const [y,m,d]=s.split("-").map(Number);return t.getFullYear()-y-((t.getMonth()+1)*100+t.getDate()<m*100+d?1:0)};
+$("dob").oninput=()=>{const s=v("dob"),a=s>="1930-01-01"?ageOf(s):-1;$("age").value=a>=0?a+" years":""};
 
 const yrs=id=>{const s=v(id),n=Number(s);return s!==""&&n>=0&&n<=50?n:null};
 const calc=()=>{const a=yrs("cbse"),b=yrs("other");$("total").value=a===null||b===null?"":Math.round((a+b)*100)/100+" years"};
 $("cbse").oninput=$("other").oninput=calc;
+
+const otherBox=()=>{$("otherBox").hidden=v("ntPost")!=="Others"};
+$("ntPost").onchange=()=>{otherBox();if(!$("otherBox").hidden)$("otherPost").focus()};
+
+// Accepts 25000, 25,000 or ₹25,000
+const money=id=>{const s=v(id).replace(/[₹,\s]/g,"");return /^\d{1,8}$/.test(s)?Number(s):null};
 
 // Accepts +91 / 0 prefixes and spaces, which phones often autofill
 const phone=()=>{let s=v("phone").replace(/\D/g,"");if(s.length===12&&s.startsWith("91"))s=s.slice(2);if(s.length===11&&s[0]==="0")s=s.slice(1);return s};
@@ -123,37 +186,52 @@ document.addEventListener("input",e=>e.target.classList.remove("bad"));
 
 $("f").addEventListener("submit",async e=>{
   e.preventDefault();
-  const m=[]; let first=null;
+  const teaching=type==="Teaching", m=[]; let first=null;
   const check=(id,ok,msg)=>{$(id).classList.toggle("bad",!ok);if(!ok){m.push(msg);first=first||$(id)}};
   check("name",v("name"),"name");
+  check("guardian",v("guardian"),"father / spouse name");
   check("dob",v("dob")&&v("dob")>="1930-01-01"&&v("dob")<=maxDob,"a valid date of birth (18 years or above)");
   check("phone",/^[6-9]\d{9}$/.test(phone()),"a valid 10-digit phone number");
   check("email",/^[^@\s,;]+@[^@\s,;]+\.[^@\s,;]+$/.test(v("email")),"a valid email");
+  if(teaching)check("address",v("address"),"address");
   check("qualification",v("qualification"),"qualification");
-  check("subjectHandled",v("subjectHandled"),"subject handled");
-  check("cbse",yrs("cbse")!==null,"CBSE experience (0 if none)");
-  check("other",yrs("other")!==null,"other board experience (0 if none)");
-  check("post",v("post"),"post applied for");
-  check("subjectApplied",v("subjectApplied"),"subject applied for");
+  if(teaching){
+    check("subjectHandled",v("subjectHandled"),"subject handled");
+    check("cbse",yrs("cbse")!==null,"CBSE experience (0 if none)");
+    check("other",yrs("other")!==null,"other board experience (0 if none)");
+    check("post",v("post"),"post applied for");
+    check("subjectApplied",v("subjectApplied"),"subject applied for");
+  }else{
+    check("experience",yrs("experience")!==null,"experience in years (0 if none)");
+    check("ntPost",v("ntPost"),"post applied for");
+    if(v("ntPost")==="Others")check("otherPost",v("otherPost"),"the name of the post");
+  }
+  check("currentSalary",money("currentSalary")!==null,"current / last salary as a number (0 if none)");
+  check("expectedSalary",money("expectedSalary")!==null,"expected salary as a number");
   check("declaration",$("declaration").checked,"your acceptance of the declaration");
   if(m.length){showErr("Please provide: "+m.join(", ")+".");first.focus({preventScroll:true});first.scrollIntoView({behavior:"smooth",block:"center"});return}
   if(!API_URL.startsWith("https://")){showErr("This form is not connected yet: the Web app URL is missing in index.html.");return}
 
   $("err").style.display="none";$("btn").disabled=true;$("btn").textContent="Saving…";
-  const d={id,name:v("name"),dob:v("dob"),phone:phone(),email:v("email"),qualification:v("qualification"),subjectHandled:v("subjectHandled"),
-    cbse:yrs("cbse"),other:yrs("other"),post:v("post"),subjectApplied:v("subjectApplied"),declaration:true};
+  const data={name:v("name"),guardian:v("guardian"),dob:v("dob"),phone:phone(),email:v("email"),qualification:v("qualification"),
+    currentSalary:money("currentSalary"),expectedSalary:money("expectedSalary"),declaration:true};
+  Object.assign(data,teaching
+    ?{address:v("address"),subjectHandled:v("subjectHandled"),cbse:yrs("cbse"),other:yrs("other"),post:v("post"),subjectApplied:v("subjectApplied")}
+    :{experience:yrs("experience"),post:v("ntPost"),otherPost:v("ntPost")==="Others"?v("otherPost"):""});
   try{
     // credentials:"omit" sends no Google cookies, so the visitor's Google logins never matter
-    const r=await fetch(API_URL,{method:"POST",body:JSON.stringify(d),credentials:"omit"});
+    const r=await fetch(API_URL,{method:"POST",body:JSON.stringify({id,type,data}),credentials:"omit"});
     const res=await r.json();
     if(!res.ok)throw new Error(res.error);
-    $("f").style.display="none";$("done").style.display="block";window.scrollTo(0,0);
+    reset();show("done");
   }catch(x){
     const net=x instanceof TypeError||x instanceof SyntaxError;
     showErr("Could not save: "+(net?"no response from the server. Check your internet connection":String(x.message).replace(/\.$/,""))+". Please try again.");
   }
   $("btn").disabled=false;$("btn").textContent="Register";
 });
+
+open_("");
 </script>
 </body>
 </html>
